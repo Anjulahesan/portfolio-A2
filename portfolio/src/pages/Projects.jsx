@@ -1,3 +1,8 @@
+import { useState, useEffect, useContext } from "react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import { AuthContext } from "../context/AuthContext";
+import { getProjects, createProject, updateProject, deleteProject } from "../lib/api";
+
 // Create Projects and store in array
 
 const projects = [
@@ -27,6 +32,82 @@ const projects = [
 //  Create the Page
 export const Projects = () => {
 
+    const { user, token } = useContext(AuthContext);
+    const isAdmin = user && user.role === "Admin";
+
+    const [dbProjects, setDbProjects] = useState([]);
+    const [showForm, setShowForm] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [formData, setFormData] = useState({
+        title: "",
+        firstName: "Anjula",
+        lastName: "Sewath",
+        email: user?.email || "admin@example.com",
+        image: "",
+        tags: "",
+        completion: "",
+        description: "",
+    });
+
+    useEffect(() => {
+        loadProjects();
+    }, []);
+
+    const loadProjects = async () => {
+    const data = await getProjects();
+    if (Array.isArray(data)) setDbProjects(data);
+    };
+
+    const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+
+    const handleOpenAdd = () => {
+    setEditingId(null);
+    setFormData({ title: "", firstName: "Anjula", lastName: "Sewath Gedara", email: user?.email || "admin@example.com", completion: "", description: "" });
+    setShowForm(true);
+    };
+
+    const handleOpenEdit = (project) => {
+    setEditingId(project._id);
+    setFormData({
+        title: project.title || "",
+        firstName: project.firstName || "Anjula",
+        lastName: project.lastName || "Sewath Gedara",
+        email: project.email || "admin@example.com",
+        image: project.image || "",
+        tags: Array.isArray(project.tags) ? project.tags.join(", ") : "",
+        completion: project.completion ? project.completion.split("T")[0] : "",
+        description: project.description || "",
+    });
+    setShowForm(true);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+            ...formData,
+            tags:
+            typeof formData.tags === "string"
+                ? formData.tags.split(",").map((t) => t.trim()).filter(Boolean)
+                : formData.tags,
+        };
+
+        if (editingId) {
+            await updateProject(editingId, payload, token);
+        } else {
+            await createProject(payload, token);
+        }
+
+        setShowForm(false);
+        setEditingId(null);
+        loadProjects();
+    };
+
+    const handleDelete = async (id) => {
+    await deleteProject(id, token);
+    loadProjects();
+    };
+
+
     return (
     <section id="projects" className="py-24 px-4 relative">
         <div className="container mx-auto max-w-5xl">
@@ -41,8 +122,146 @@ export const Projects = () => {
                 crafted with attention to detail, performance, and user experience.
             </p>
 
+        {isAdmin && (
+          <div className="flex justify-center mb-8">
+            <button
+              onClick={handleOpenAdd}
+              className="cosmic-button flex items-center gap-2"
+            >
+              <Plus size={18} />
+              Add New Project
+            </button>
+          </div>
+        )}
+
+        {isAdmin && showForm && (
+            <form
+                onSubmit={handleSubmit}
+                className="max-w-lg mx-auto mb-12 p-6 bg-card border border-border rounded-lg space-y-4 text-left"
+            >
+                <h3 className="text-xl font-bold">
+                {editingId ? "Edit Project" : "Add New Project"}
+                </h3>
+
+                <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="Project Title"
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                required
+                />
+
+                <div className="grid grid-cols-2 gap-3">
+                <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    placeholder="First Name"
+                    className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                    required
+                />
+                <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    placeholder="Last Name"
+                    className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                    required
+                />
+                </div>
+
+                <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Email"
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                required
+                />
+
+                <input
+                type="text"
+                name="image"
+                value={formData.image}
+                onChange={handleChange}
+                placeholder="Image path (e.g., /projects/project1.png)"
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                />
+
+                <input
+                type="text"
+                name="tags"
+                value={formData.tags}
+                onChange={handleChange}
+                placeholder="Tags separated by commas (e.g., HTML, CSS, React)"
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                />
+
+
+                <input
+                type="date"
+                name="completion"
+                value={formData.completion}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                />
+
+                <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Project Description"
+                rows={3}
+                className="w-full px-4 py-2 rounded-md border border-border bg-background"
+                required
+                />
+
+                <div className="flex gap-3">
+                <button type="submit" className="cosmic-button flex-1">
+                    {editingId ? "Update" : "Save"}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setShowForm(false)}
+                    className="px-4 py-2 rounded-full border border-border flex-1"
+                >
+                    Cancel
+                </button>
+                </div>
+            </form>
+            )}
+
             {/* Display the projects using Project Array details */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                {dbProjects.map((project) => (
+                    <div key={project._id} className="bg-card p-6 rounded-lg border border-border flex flex-col justify-between card-hover text-left">
+                        
+                        <div>
+                        <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
+                        <p className="text-muted-foreground text-sm mb-4">{project.description}</p>
+                        </div>
+
+                        {isAdmin && (
+                        <div className="flex gap-3 pt-3 border-t border-border/20">
+                            <button onClick={() => handleOpenEdit(project)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-md bg-primary/10 text-primary">
+                            <Pencil size={14} /> Edit
+                            </button>
+
+                            <button onClick={() => handleDelete(project._id)} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-md bg-red-500/10 text-red-500">
+                            <Trash2 size={14} /> Delete
+                            </button>
+                        </div>
+                        )}
+                    </div>
+                    ))}
+
+
                 {projects.map((project, key) => (
                     <div 
                         key={key} 

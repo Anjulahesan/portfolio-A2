@@ -18,6 +18,7 @@ const signin = async (req, res) => {
         _id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (err) {
@@ -31,6 +32,22 @@ const signout = (req, res) => {
     message: "signed out",
   });
 };
+
+const isAdmin = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.auth._id);
+    if (!user) {
+      return res.status(403).json({ error: "User not found" });
+    }
+    if (user.role !== "Admin") {
+      return res.status(403).json({ error: "Admin required! Access denied..." });
+    }
+    next();
+  } catch (err) {
+    return res.status(403).json({ error: "User not found" });
+  }
+};
+
 
 const requireSignin = expressjwt({
   secret: config.jwtSecret,
@@ -48,4 +65,4 @@ const hasAuthorization = (req, res, next) => {
   next();
 };
 
-export default { signin, signout, requireSignin, hasAuthorization };
+export default { signin, signout, requireSignin, hasAuthorization, isAdmin };

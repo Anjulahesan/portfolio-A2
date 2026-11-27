@@ -1,4 +1,12 @@
-import { GraduationCap, Calendar } from "lucide-react";
+import { GraduationCap, Calendar, Plus, Pencil, Trash2 } from "lucide-react";
+import { useState, useEffect, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+import {
+  getQualifications,
+  createQualification,
+  updateQualification,
+  deleteQualification,
+} from "../lib/api";
 
 // Create Education data array
 const educationData = [
@@ -29,6 +37,97 @@ const educationData = [
 ];
 
 export const Education = () => {
+
+    const { user, token } = useContext(AuthContext);
+    const isAdmin = user && user.role === "Admin";
+
+    const [dbQualifications, setDbQualifications] = useState([]);
+    const [showForm, setShowForm] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [formData, setFormData] = useState({
+        title: "",
+        firstName: user?.name?.split(" ") || "Anjula",
+        lastName: user?.name?.split(" ") || "Sewath Gedara",
+        email: user?.email || "admin@example.com",
+        completion: "",
+        description: "",
+    });
+
+    useEffect(() => {
+        loadQualifications();
+    }, []);
+
+    const loadQualifications = async () => {
+        const data = await getQualifications();
+        if (Array.isArray(data)) setDbQualifications(data);
+    };
+
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleOpenAdd = () => {
+        setEditingId(null);
+        setFormData({
+        title: "",
+        firstName: user?.name?.split(" ") || "Anjula",
+        lastName: user?.name?.split(" ") || "Sewath Gedara",
+        email: user?.email || "admin@example.com",
+        completion: "",
+        description: "",
+        });
+        setShowForm(true);
+    };
+
+    const handleOpenEdit = (item) => {
+        setEditingId(item._id);
+        setFormData({
+        title: item.title || "",
+        firstName: item.firstName || "Anjula",
+        lastName: item.lastName || "Sewath Gedara",
+        email: item.email || "admin@example.com",
+        completion: item.completion ? item.completion.split("T")[0] : "",
+        description: item.description || "",
+        });
+        setShowForm(true);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (editingId) {
+        await updateQualification(editingId, formData, token);
+        } else {
+        await createQualification(formData, token);
+        }
+        setShowForm(false);
+        setEditingId(null);
+        loadQualifications();
+    };
+
+    const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this qualification?")) {
+        return;
+    }
+
+    try {
+        const res = await deleteQualification(id, token);
+
+        console.log("Delete qualification response:", res);
+
+        if (res?.error) {
+            alert("Failed to delete qualification: " + res.error);
+            return;
+        }
+
+        await loadQualifications();
+
+    } catch (err) {
+        console.error("Delete qualification error:", err);
+        alert("Failed to delete qualification. Check the backend console.");
+    }
+};
+
+
     return (
         <section id="education" className="py-24 px-4 relative">
             <div className="container mx-auto max-w-5xl">
@@ -41,6 +140,37 @@ export const Education = () => {
                     My academic background, technical qualifications, 
                     and core domain knowledge.
                 </p>
+
+                        {isAdmin && (
+          <div className="flex justify-center mb-8">
+            <button onClick={handleOpenAdd} className="cosmic-button flex items-center gap-2">
+              <Plus size={18} /> Add New Qualification
+            </button>
+          </div>
+        )}
+
+        {isAdmin && showForm && (
+          <form onSubmit={handleSubmit} className="max-w-lg mx-auto mb-12 p-6 bg-card border border-border rounded-lg space-y-4 text-left">
+            <h3 className="text-xl font-bold">{editingId ? "Edit Qualification" : "Add New Qualification"}</h3>
+            <input type="text" name="title" value={formData.title} onChange={handleChange} placeholder="Degree / Qualification Title" className="w-full px-4 py-2 rounded-md border border-border bg-background" required />
+            
+            <div className="grid grid-cols-2 gap-3">
+              <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="First Name" className="w-full px-4 py-2 rounded-md border border-border bg-background" required />
+              <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="Last Name" className="w-full px-4 py-2 rounded-md border border-border bg-background" required />
+            </div>
+            
+            <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Email" className="w-full px-4 py-2 rounded-md border border-border bg-background" required />
+            <input type="date" name="completion" value={formData.completion} onChange={handleChange} className="w-full px-4 py-2 rounded-md border border-border bg-background" />
+            
+            <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Institution & Course Details" rows={3} className="w-full px-4 py-2 rounded-md border border-border bg-background" required />
+            
+            <div className="flex gap-3">
+              <button type="submit" className="cosmic-button flex-1">{editingId ? "Update" : "Save"}</button>
+              <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 rounded-full border border-border flex-1">Cancel</button>
+            </div>
+
+          </form>
+        )}
 
                 {/* Create Education details cards using an Educationdata array */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

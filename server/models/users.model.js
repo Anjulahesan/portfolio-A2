@@ -7,6 +7,12 @@ const UserSchema = new mongoose.Schema({
     required: "Name is required",
   },
 
+  role: {
+  type: String,
+  default: "User",
+  enum: ["User", "Admin"],
+},
+
   email: {
     type: String,
     trim: true,

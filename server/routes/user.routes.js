@@ -16,14 +16,6 @@ router.route("/api/users/:userId")
     .put(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.update) // update user by id
     .delete(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.remove); // delete user by id  
 
-// router.route("/api/users").get(userCtrl.list);  // Get all users
-// router.route("/api/users").post(userCtrl.create); // Create a new user
-// router.route("/api/users").delete(userCtrl.removeAll); // Delete all users
-
-// router.route("/api/users/:userId").get(userCtrl.read); // get user by id
-// router.route("/api/users/:userId").put(userCtrl.update); // update user by id
-// router.route("/api/users/:userId").delete(userCtrl.remove); // delete user by id
-
 router.param("userId", userCtrl.userByID);
 
 export default router;

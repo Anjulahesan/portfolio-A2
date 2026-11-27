@@ -27,6 +27,18 @@ const ProjectSchema = new mongoose.Schema({
         match: [/^([a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/, "Please fill a valid email address"]
     },
 
+    image: {
+        type: String,
+        trim: true,
+        default: ""
+    },
+
+    tags: {
+        type: [String],
+        default: []
+    },
+
+
     completion: {
         type: Date,
         default: null   // allows it to be null if the project is not completed yet

@@ -67,20 +67,22 @@ const update = async (req, res) => {
 
 const remove = async (req, res) => {
   try {
-    let contact = req.contact;
-    let deletedContact = await contact.deleteOne();
-    res.json(
-      {
-        message: "Contact deleted successfully.",
-        contact: deletedContact
-      }
-    );
+    const contact = req.contact || (await Contact.findById(req.params.contactId));
+    if (!contact) {
+      return res.status(404).json({ error: "Contact not found" });
+    }
+    const deletedContact = await contact.deleteOne();
+    res.json({
+      message: "Contact deleted successfully!",
+      deletedContact,
+    });
   } catch (err) {
     return res.status(400).json({
       error: errorHandler.getErrorMessage(err),
     });
   }
 };
+
 
 const removeAll = async (req, res) => {
   try {
