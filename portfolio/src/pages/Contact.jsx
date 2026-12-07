@@ -127,7 +127,7 @@ export const Contact = () => {
                                 type="text" 
                                 id="fname"
                                 name="firstName"
-                                value={formData.firstName}
+                                value={formData.firstName || ""}
                                 onChange={handleChange}
                                 required
                                 className="w-full px-4 py-3 rounded-md border border-input bg-background foucs:ring-2 foucs:outline-hidden focus:ring-primary"
@@ -141,7 +141,7 @@ export const Contact = () => {
                                 type="text" 
                                 id="lname"
                                 name="lastName"
-                                value={formData.lastName}
+                                value={formData.lastName || ""}
                                 onChange={handleChange}
                                 required
                                 className="w-full px-4 py-3 rounded-md border border-input bg-background foucs:ring-2 foucs:outline-hidden focus:ring-primary"
@@ -155,7 +155,7 @@ export const Contact = () => {
                                 type="text" 
                                 id="cnumber"
                                 name="contactNumber"
-                                value={formData.contactNumber}
+                                value={formData.contactNumber || ""}
                                 onChange={handleChange}
                                 required
                                 className="w-full px-4 py-3 rounded-md border border-input bg-background foucs:ring-2 foucs:outline-hidden focus:ring-primary"
@@ -169,7 +169,7 @@ export const Contact = () => {
                                 type="text" 
                                 id="email"
                                 name="email"
-                                value={formData.email}
+                                value={formData.email || ""}
                                 onChange={handleChange}
                                 required
                                 className="w-full px-4 py-3 rounded-md border border-input bg-background foucs:ring-2 foucs:outline-hidden focus:ring-primary"
@@ -182,7 +182,7 @@ export const Contact = () => {
                             <textarea 
                                 id="message"
                                 name="message"
-                                value={formData.message}
+                                value={formData.message || ""}
                                 onChange={handleChange}
                                 required
                                 className="w-full px-4 py-3 rounded-md border border-input bg-background foucs:outline-hidden foucs:ring-2 focus:ring-primary resize-none"

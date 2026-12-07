@@ -146,7 +146,7 @@ export const Projects = () => {
                 <input
                 type="text"
                 name="title"
-                value={formData.title}
+                value={formData.title || ""}
                 onChange={handleChange}
                 placeholder="Project Title"
                 className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -157,7 +157,7 @@ export const Projects = () => {
                 <input
                     type="text"
                     name="firstName"
-                    value={formData.firstName}
+                    value={formData.firstName || ""}
                     onChange={handleChange}
                     placeholder="First Name"
                     className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -166,7 +166,7 @@ export const Projects = () => {
                 <input
                     type="text"
                     name="lastName"
-                    value={formData.lastName}
+                    value={formData.lastName || ""}
                     onChange={handleChange}
                     placeholder="Last Name"
                     className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -177,7 +177,7 @@ export const Projects = () => {
                 <input
                 type="email"
                 name="email"
-                value={formData.email}
+                value={formData.email || ""}
                 onChange={handleChange}
                 placeholder="Email"
                 className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -187,7 +187,7 @@ export const Projects = () => {
                 <input
                 type="text"
                 name="image"
-                value={formData.image}
+                value={formData.image || ""}
                 onChange={handleChange}
                 placeholder="Image path (e.g., /projects/project1.png)"
                 className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -196,7 +196,7 @@ export const Projects = () => {
                 <input
                 type="text"
                 name="tags"
-                value={formData.tags}
+                value={formData.tags || ""}
                 onChange={handleChange}
                 placeholder="Tags separated by commas (e.g., HTML, CSS, React)"
                 className="w-full px-4 py-2 rounded-md border border-border bg-background"
@@ -206,14 +206,14 @@ export const Projects = () => {
                 <input
                 type="date"
                 name="completion"
-                value={formData.completion}
+                value={formData.completion || ""}
                 onChange={handleChange}
                 className="w-full px-4 py-2 rounded-md border border-border bg-background"
                 />
 
                 <textarea
                 name="description"
-                value={formData.description}
+                value={formData.description || ""}
                 onChange={handleChange}
                 placeholder="Project Description"
                 rows={3}
@@ -276,10 +276,16 @@ export const Projects = () => {
 
                         <div className="p-6">
                             <div className="flex flex-wrap gap-2 mb-4">
-                                {project.tags.map((tag) => (
-                                    <span className="px-2 py-1 text-xs font-medium border rounded-full bg-secondary-foreground">{tag}</span>
+                                {project.tags.map((tag, index) => (
+                                    <span 
+                                        key={`${project.id || index}-${tag}`} 
+                                        className="px-2 py-1 text-xs font-medium border rounded-full bg-secondary-foreground"
+                                    >
+                                        {tag}
+                                    </span>
                                 ))}
                             </div>
+
                         
                         
                         <h3 className="text-l font-semibold mb-1"> {project.title}</h3>
