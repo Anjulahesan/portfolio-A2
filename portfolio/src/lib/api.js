@@ -1,4 +1,5 @@
-const API_URL = "http://localhost:3000/api";
+const BASE_URL = import.meta.env.DEV ? "http://localhost:3000" : "";
+const API_URL = `${BASE_URL}/api`;
 
 // Helper to build headers (adds Bearer token automatically if provided)
 const authHeaders = (token) => ({
@@ -6,9 +7,8 @@ const authHeaders = (token) => ({
   ...(token ? { Authorization: `Bearer ${token}` } : {}),
 });
 
-
 export const signin = async (user) => {
-  const response = await fetch("http://localhost:3000/auth/signin", {
+  const response = await fetch(`${BASE_URL}/auth/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(user),
@@ -17,7 +17,7 @@ export const signin = async (user) => {
 };
 
 export const signout = async () => {
-  const response = await fetch("http://localhost:3000/auth/signout", {
+  const response = await fetch(`${BASE_URL}/auth/signout`, {
     method: "GET",
   });
   return await response.json();
