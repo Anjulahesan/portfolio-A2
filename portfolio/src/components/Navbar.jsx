@@ -93,10 +93,12 @@ export const Navbar = () => {
                 </div>
 
                 {/*Mobile Navigation Toggle*/}
-                <button 
-                    onClick={() => setIsMenuOpen((prev) => !prev)}
-                    className="md:hidden p-2 text-foreground z-50"
-                > 
+                <button
+  onClick={() => setIsMenuOpen((prev) => !prev)}
+  aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
+  className="md:hidden p-2 text-foreground z-50"
+>
+
                     {isMenuOpen ? <X size={24}/> : <Menu size={24}/>}{" "}
                 </button>
 

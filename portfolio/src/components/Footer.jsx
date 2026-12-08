@@ -9,11 +9,10 @@ export const Footer = () => {
                 {" "}    
                 &copy; {new Date().getFullYear()} | Anjula SewathGedara - Assignment 1 - COMP229 | Using Images, Logos, Details Only For the Education purpose
             </p>
-            <a 
-                href="#hero" 
-                className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors">
-                <ArrowUp size={20}/>
-            </a>
+            <a href="#hero" aria-label="Scroll to top" className="p-2 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors">
+  <ArrowUp size={20} />
+</a>
+
         </footer>
     )
 }
